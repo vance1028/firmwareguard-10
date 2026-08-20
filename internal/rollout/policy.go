@@ -46,11 +46,11 @@ func CanDispatch(campaign Campaign) error {
 	return nil
 }
 
-func CanPromote(campaign Campaign) error {
+func CanPromote(campaign Campaign, allowFailures bool) error {
 	if campaign.State != "running" {
 		return fmt.Errorf("campaign %s is not running: %w", campaign.ID, ErrConflict)
 	}
-	if campaign.Failed > 0 || campaign.Healthy < campaign.RequiredHealthy {
+	if (!allowFailures && campaign.Failed > 0) || campaign.Healthy < campaign.RequiredHealthy {
 		return fmt.Errorf("canary health gate is not satisfied: %w", ErrConflict)
 	}
 	return nil
