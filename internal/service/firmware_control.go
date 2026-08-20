@@ -74,7 +74,7 @@ func (c *FirmwareControl) Dispatch(campaignID string, expectedVersion int64) err
 
 func (c *FirmwareControl) Promote(campaignID string, expectedVersion int64) error {
 	return c.store.UpdateCampaign(campaignID, expectedVersion, func(campaign *rollout.Campaign) error {
-		if err := rollout.CanPromote(*campaign, true); err != nil {
+		if err := rollout.CanPromote(*campaign); err != nil {
 			return err
 		}
 		campaign.State = "promoted"

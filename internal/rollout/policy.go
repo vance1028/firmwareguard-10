@@ -46,11 +46,14 @@ func CanDispatch(campaign Campaign) error {
 	return nil
 }
 
-func CanPromote(campaign Campaign, allowFailures bool) error {
+func CanPromote(campaign Campaign) error {
 	if campaign.State != "running" {
 		return fmt.Errorf("campaign %s is not running: %w", campaign.ID, ErrConflict)
 	}
-	if (!allowFailures && campaign.Failed > 0) || campaign.Healthy < campaign.RequiredHealthy {
+	// Any canary failure must block full-scale promotion, even when the healthy
+	// count has reached the required minimum. A device that failed in the
+	// gray-scale wave did not recover, so the rollout cannot safely expand.
+	if campaign.Failed > 0 || campaign.Healthy < campaign.RequiredHealthy {
 		return fmt.Errorf("canary health gate is not satisfied: %w", ErrConflict)
 	}
 	return nil
